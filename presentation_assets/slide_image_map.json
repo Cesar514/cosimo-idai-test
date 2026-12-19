@@ -6,120 +6,117 @@
     "presentation_assets/custom/mcp_mesh.svg"
   ],
   "3": [
-    "presentation_assets/custom/planning_loop.png"
+    "presentation_assets/custom/planning_loop.svg"
   ],
   "4": [
-    "presentation_assets/custom/planning_loop.svg"
+    "presentation_assets/custom/robotics_arm.png"
   ],
   "5": [
-    "presentation_assets/custom/robotics_arm.png"
+    "presentation_assets/custom/robotics_arm.svg"
   ],
   "6": [
-    "presentation_assets/custom/robotics_arm.svg"
+    "presentation_assets/tooling_logos/docker.svg"
   ],
   "7": [
-    "presentation_assets/tooling_logos/docker.svg"
+    "presentation_assets/tooling_logos/git.svg"
   ],
   "8": [
-    "presentation_assets/tooling_logos/git.svg"
+    "presentation_assets/tooling_logos/github.svg"
   ],
   "9": [
-    "presentation_assets/tooling_logos/github.svg"
+    "presentation_assets/tooling_logos/kubernetes.svg"
   ],
   "10": [
-    "presentation_assets/tooling_logos/kubernetes.svg"
+    "presentation_assets/tooling_logos/nodedotjs.svg"
   ],
   "11": [
-    "presentation_assets/tooling_logos/nodedotjs.svg"
+    "presentation_assets/tooling_logos/npm.svg"
   ],
   "12": [
-    "presentation_assets/tooling_logos/npm.svg"
+    "presentation_assets/tooling_logos/openai.svg"
   ],
   "13": [
-    "presentation_assets/tooling_logos/openai.svg"
+    "presentation_assets/tooling_logos/python.svg"
   ],
   "14": [
-    "presentation_assets/tooling_logos/python.svg"
-  ],
-  "15": [
     "robotics_maze/results/screenshots_mujoco/sim_mujoco_1_astar.png"
   ],
-  "16": [
+  "15": [
     "robotics_maze/results/screenshots_mujoco/sim_mujoco_2_weighted_astar.png"
   ],
-  "17": [
+  "16": [
     "robotics_maze/results/screenshots_mujoco/sim_mujoco_3_fringe_search.png"
   ],
-  "18": [
+  "17": [
     "robotics_maze/results/screenshots/sim_snapshot_1_astar.png"
   ],
-  "19": [
+  "18": [
     "robotics_maze/results/screenshots/sim_snapshot_2_weighted_astar.png"
   ],
-  "20": [
+  "19": [
     "robotics_maze/results/screenshots/sim_snapshot_3_fringe_search.png"
   ],
-  "21": [
+  "20": [
     "robotics_maze/testing/screenshots/fallback_sim_snapshot_1_astar.png"
   ],
-  "22": [
+  "21": [
     "robotics_maze/testing/screenshots/fallback_sim_snapshot_2_weighted_astar.png"
   ],
-  "23": [
+  "22": [
     "robotics_maze/testing/screenshots/fallback_sim_snapshot_3_fringe_search.png"
   ],
+  "23": [
+    "robotics_maze/results/screenshots_mujoco/sim_mujoco_1_astar.png"
+  ],
   "24": [
-    "robotics_maze/testing/screenshots/mujoco_sim_mujoco_1_astar.png"
+    "robotics_maze/results/screenshots_mujoco/sim_mujoco_2_weighted_astar.png"
   ],
   "25": [
-    "robotics_maze/testing/screenshots/mujoco_sim_mujoco_2_weighted_astar.png"
+    "robotics_maze/results/screenshots_mujoco/sim_mujoco_3_fringe_search.png"
   ],
   "26": [
-    "robotics_maze/testing/screenshots/mujoco_sim_mujoco_3_fringe_search.png"
-  ],
-  "27": [
     "presentation_assets/custom/mcp_mesh.png"
   ],
-  "28": [
+  "27": [
     "presentation_assets/custom/mcp_mesh.svg"
   ],
-  "29": [
+  "28": [
     "presentation_assets/custom/planning_loop.png"
   ],
-  "30": [
+  "29": [
     "presentation_assets/custom/planning_loop.svg"
   ],
-  "31": [
+  "30": [
     "presentation_assets/custom/robotics_arm.png"
   ],
-  "32": [
+  "31": [
     "presentation_assets/custom/robotics_arm.svg"
   ],
-  "33": [
+  "32": [
     "presentation_assets/tooling_logos/docker.svg"
   ],
-  "34": [
+  "33": [
     "presentation_assets/tooling_logos/git.svg"
   ],
-  "35": [
+  "34": [
     "presentation_assets/tooling_logos/github.svg"
   ],
-  "36": [
+  "35": [
     "presentation_assets/tooling_logos/kubernetes.svg"
   ],
-  "37": [
+  "36": [
     "presentation_assets/tooling_logos/nodedotjs.svg"
   ],
-  "38": [
+  "37": [
     "presentation_assets/tooling_logos/npm.svg"
   ],
-  "39": [
+  "38": [
     "presentation_assets/tooling_logos/openai.svg"
   ],
-  "40": [
+  "39": [
     "presentation_assets/tooling_logos/python.svg"
   ],
-  "41": [
+  "40": [
     "robotics_maze/results/screenshots_mujoco/sim_mujoco_1_astar.png"
   ]
 }

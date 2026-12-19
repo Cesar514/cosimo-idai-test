@@ -1,11 +1,15 @@
 #!/usr/bin/env bash
 
-set -u
-set -o pipefail
+set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-LOG_FILE="${ROOT_DIR}/robotics_maze/testing/TEST_RUN_LOG.md"
-SCREENSHOT_DIR="${ROOT_DIR}/robotics_maze/testing/screenshots"
+PYTHON_BIN="${PYTHON_BIN:-python3}"
+RUNS_DIR="${ROOT_DIR}/robotics_maze/testing/runs"
+mkdir -p "${RUNS_DIR}"
+RUN_DIR="$(mktemp -d "${RUNS_DIR}/run.XXXXXXXX")"
+LOG_FILE="${RUN_DIR}/TEST_RUN_LOG.md"
+SCREENSHOT_DIR="${RUN_DIR}/screenshots"
+echo "Regression log: ${LOG_FILE}"
 
 declare -a STEP_LABELS=()
 declare -a STEP_CODES=()
@@ -61,8 +65,7 @@ run_and_log() {
   local label="$1"
   shift
 
-  local output_file
-  output_file="$(mktemp)"
+  local output_file="${RUN_DIR}/step-${#STEP_LABELS[@]}.log"
   local status=0
   local cause=""
 
@@ -102,32 +105,7 @@ run_and_log() {
   fi
 
   echo >> "${LOG_FILE}"
-  rm -f "${output_file}"
   return 0
-}
-
-record_skipped() {
-  local label="$1"
-  local reason="$2"
-
-  {
-    echo "## ${label}"
-    echo
-    echo "**Command**"
-    echo '```text'
-    echo "SKIPPED"
-    echo '```'
-    echo
-    echo "**Output**"
-    echo '```text'
-    echo "${reason}"
-    echo '```'
-    echo
-    echo "**Exit status:** SKIPPED"
-    echo
-  } >> "${LOG_FILE}"
-
-  record_step_result "${label}" "SKIPPED" "SKIPPED: ${reason}"
 }
 
 collect_generated_screenshots() {
@@ -163,10 +141,10 @@ collect_generated_screenshots() {
       found=$((found + 1))
     done < <(find "${source_dir}" -maxdepth 1 -type f -name "*.png" | sort)
 
-    if [ "${found}" -eq 0 ]; then
-      echo "no PNG files found in ${source_dir}" >> "${LOG_FILE}"
+    if [ "${found}" -ne 6 ]; then
+      echo "expected six PNG files in ${source_dir}" >> "${LOG_FILE}"
       status=1
-      cause="Screenshot automation command completed but produced no PNG files."
+      cause="Screenshot automation must produce three MuJoCo and three fallback PNG files."
     fi
   fi
 
@@ -202,8 +180,6 @@ write_summary() {
     rendered_status="${STEP_CODES[$i]}"
     if [ "${rendered_status}" = "0" ]; then
       rendered_status="PASS"
-    elif [ "${rendered_status}" = "SKIPPED" ]; then
-      rendered_status="SKIPPED"
     else
       rendered_status="FAIL (${rendered_status})"
     fi
@@ -237,8 +213,6 @@ write_summary() {
 
 main() {
   export PYTHONHASHSEED=0
-  mkdir -p "${SCREENSHOT_DIR}"
-  rm -f "${SCREENSHOT_DIR}"/*.png
 
   {
     echo "# Robotics Maze Simulation Test Run Log"
@@ -253,28 +227,22 @@ main() {
 
   run_and_log \
     "Deterministic run: astar" \
-    python3 robotics_maze/src/main.py --planner astar --episodes 3 --maze-size 11 --seed 42
+    "${PYTHON_BIN}" robotics_maze/src/main.py --planner astar --episodes 3 --maze-size 11 --seed 42
 
   run_and_log \
     "Deterministic run: weighted_astar" \
-    python3 robotics_maze/src/main.py --planner weighted_astar --episodes 3 --maze-size 11 --seed 42
+    "${PYTHON_BIN}" robotics_maze/src/main.py --planner weighted_astar --episodes 3 --maze-size 11 --seed 42
 
   run_and_log \
     "Deterministic run: fringe_search" \
-    python3 robotics_maze/src/main.py --planner fringe_search --episodes 3 --maze-size 11 --seed 42
+    "${PYTHON_BIN}" robotics_maze/src/main.py --planner fringe_search --episodes 3 --maze-size 11 --seed 42
 
-  if [ -f "${ROOT_DIR}/robotics_maze/scripts/capture_regression_screenshots.py" ]; then
-    run_and_log \
-      "Capture regression screenshots" \
-      python3 robotics_maze/scripts/capture_regression_screenshots.py --output-dir "${SCREENSHOT_DIR}" --require-mujoco
-    collect_generated_screenshots \
-      "Collect regression screenshots" \
-      "${SCREENSHOT_DIR}"
-  else
-    record_skipped \
-      "Capture regression screenshots" \
-      "Script not found: robotics_maze/scripts/capture_regression_screenshots.py"
-  fi
+  run_and_log \
+    "Capture regression screenshots" \
+    "${PYTHON_BIN}" robotics_maze/scripts/capture_regression_screenshots.py --output-dir "${SCREENSHOT_DIR}" --require-mujoco
+  collect_generated_screenshots \
+    "Collect regression screenshots" \
+    "${SCREENSHOT_DIR}"
 
   write_summary
   return "${OVERALL_STATUS}"

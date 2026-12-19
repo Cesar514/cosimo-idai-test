@@ -6,13 +6,15 @@ import argparse
 import csv
 import importlib
 import math
+import os
+import platform
 import sys
 import time
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from statistics import mean
+from statistics import mean, median, quantiles, stdev
 from typing import Any, Callable, Mapping
 
 # Ensure sibling modules (maze.py, planners.py, alt_planners/*) are importable
@@ -349,6 +351,7 @@ def summarize_trials(trials: list[TrialResult]) -> list[dict[str, Any]]:
     summary_rows: list[dict[str, Any]] = []
     for planner_name in sorted(grouped):
         rows = grouped[planner_name]
+        times = [row.solve_time_ms for row in rows]
         successes = [row for row in rows if row.success]
         shared_rows = [row for row in rows if _trial_key(row) in shared_success_keys]
         summary_rows.append(
@@ -358,7 +361,10 @@ def summarize_trials(trials: list[TrialResult]) -> list[dict[str, Any]]:
                 "successes": len(successes),
                 "failures": len(rows) - len(successes),
                 "success_rate": len(successes) / len(rows) if rows else 0.0,
-                "mean_solve_time_ms": mean(row.solve_time_ms for row in rows) if rows else 0.0,
+                "mean_solve_time_ms": mean(times),
+                "median_ms": median(times),
+                "stdev_ms": stdev(times) if len(times) > 1 else math.nan,
+                "p95_ms": quantiles(times, n=20, method="inclusive")[-1] if len(times) > 1 else times[0],
                 "shared_success_maze_count": len(shared_rows),
                 "mean_shared_solve_time_ms": (
                     mean(row.solve_time_ms for row in shared_rows) if shared_rows else math.nan
@@ -539,6 +545,8 @@ def write_summary_markdown(
         "# Benchmark Summary",
         "",
         f"- Generated (UTC): {generated_at}",
+        f"- Runtime: {platform.python_implementation()} {platform.python_version()}, {platform.platform()}",
+        f"- CPU: {platform.processor() or platform.machine()}, {os.cpu_count()} logical processors",
         f"- Mazes: {maze_count}",
         f"- Maze size (cells): {width}x{height}",
         f"- Maze algorithm: {algorithm}",
@@ -563,6 +571,19 @@ def write_summary_markdown(
             + f"{_fmt_metric(_comparison_path_length(row))} | "
             + f"{_fmt_metric(row['mean_expansions'])} |"
         )
+
+    lines.extend([
+        "",
+        "## Solve times across all attempts (ms)",
+        "",
+        "P95 uses linear interpolation. Sample standard deviation requires at least two trials.",
+        "",
+        "| Planner | Median | Sample SD | P95 |",
+        "|---|---:|---:|---:|",
+    ])
+    for row in ranked_rows:
+        metrics = [_fmt_metric(row.get(key, math.nan)) for key in ("median_ms", "stdev_ms", "p95_ms")]
+        lines.append(f"| {row['planner']} | " + " | ".join(metrics) + " |")
 
     output_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return output_path

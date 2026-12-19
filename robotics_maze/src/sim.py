@@ -36,6 +36,7 @@ class EpisodeResult:
     success: bool
     steps: int
     elapsed_s: float
+    backend: str = "unknown"
 
 
 @dataclass(frozen=True)
@@ -639,7 +640,8 @@ class MazeEpisodeSimulator:
         obstacles = self._extract_obstacles(maze)
 
         if not waypoints:
-            return EpisodeResult(success=False, steps=0, elapsed_s=time.perf_counter() - started_at)
+            _warn("No waypoints to simulate.")
+            return EpisodeResult(False, 0, time.perf_counter() - started_at, "none")
 
         backend = physics_backend.strip().lower()
         if backend not in {"auto", "pybullet", "mujoco"}:
@@ -651,39 +653,17 @@ class MazeEpisodeSimulator:
         pybullet_available = p is not None and pybullet_data is not None
         mujoco_available = mujoco is not None
 
-        if backend == "auto":
-            if pybullet_available:
-                backend_order = ("pybullet", "mujoco")
-            elif mujoco_available:
-                _warn("PyBullet is unavailable; falling back to MuJoCo.")
-                backend_order = ("mujoco",)
-            else:
-                backend_order = ()
-        elif backend == "pybullet":
-            if pybullet_available:
-                backend_order = ("pybullet", "mujoco")
-            elif mujoco_available:
-                _warn(
-                    "Requested physics_backend='pybullet', but PyBullet is unavailable; "
-                    "falling back to MuJoCo."
-                )
-                backend_order = ("mujoco",)
-            else:
-                backend_order = ()
-        else:
-            if mujoco_available:
-                backend_order = ("mujoco", "pybullet")
-            elif pybullet_available:
-                _warn(
-                    "Requested physics_backend='mujoco', but MuJoCo is unavailable; "
-                    "falling back to PyBullet."
-                )
-                backend_order = ("pybullet",)
-            else:
-                backend_order = ()
+        order = ("mujoco", "pybullet") if backend == "mujoco" else ("pybullet", "mujoco")
+        available = {"pybullet": pybullet_available, "mujoco": mujoco_available}
+        if not available[order[0]] and available[order[1]]:
+            _warn(f"{order[0]} is unavailable; falling back to {order[1]}.")
 
-        for backend_name in backend_order:
-            if backend_name == "pybullet" and pybullet_available:
+        last_attempt = None
+        for backend_name in order:
+            if not available[backend_name]:
+                continue
+            last_attempt = backend_name
+            if backend_name == "pybullet":
                 sim: PyBulletMazeSim | None = None
                 try:
                     sim = PyBulletMazeSim(gui=gui, gui_hold_seconds=gui_hold_seconds)
@@ -734,24 +714,30 @@ class MazeEpisodeSimulator:
                         )
 
                     elapsed = time.perf_counter() - started_at
-                    return EpisodeResult(success=success, steps=steps, elapsed_s=elapsed)
+                    return EpisodeResult(success=success, steps=steps, elapsed_s=elapsed, backend="pybullet")
                 except Exception as exc:
-                    _warn(f"PyBullet backend failed ({exc}); trying the next available backend.")
+                    _warn(f"PyBullet backend failed ({exc}).")
                 finally:
                     if sim is not None:
                         sim.close()
 
-            if backend_name == "mujoco" and mujoco_available:
+            else:
                 if gui:
                     _warn(
                         "GUI visualization requires PyBullet in this project; "
                         "running MuJoCo headless fallback."
                     )
-                return self._run_episode_with_mujoco(
-                    waypoints=waypoints,
-                    obstacles=obstacles,
-                    started_at=started_at,
-                )
+                try:
+                    return self._run_episode_with_mujoco(
+                        waypoints=waypoints,
+                        obstacles=obstacles,
+                        started_at=started_at,
+                    )
+                except Exception as exc:
+                    _warn(f"MuJoCo backend failed ({exc}).")
+
+        if last_attempt is not None:
+            return EpisodeResult(False, 0, time.perf_counter() - started_at, last_attempt)
 
         _warn(
             "Neither PyBullet nor MuJoCo is available; using deterministic kinematic fallback."
@@ -761,6 +747,7 @@ class MazeEpisodeSimulator:
             success=True,
             steps=steps,
             elapsed_s=time.perf_counter() - started_at,
+            backend="kinematic",
         )
 
     def _run_episode_with_mujoco(
@@ -794,7 +781,7 @@ class MazeEpisodeSimulator:
 
         elapsed = time.perf_counter() - started_at
         success = steps >= len(waypoints)
-        return EpisodeResult(success=success, steps=max(steps, 1), elapsed_s=elapsed)
+        return EpisodeResult(success=success, steps=max(steps, 1), elapsed_s=elapsed, backend="mujoco")
 
     def _build_mujoco_xml(
         self,

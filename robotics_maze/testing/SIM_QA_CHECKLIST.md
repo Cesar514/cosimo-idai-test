@@ -31,21 +31,14 @@ Pass criteria:
 - Record the tuple `(P, M)` for expected results in later cases.
 
 ## Case 01: Deterministic Visual Visibility Artifacts (Required)
-If `M=1`:
+Each invocation prints the generated paths in a fresh directory under `robotics_maze/testing/runs/`. If MuJoCo is installed, run
+
 ```bash
-python3 robotics_maze/scripts/capture_regression_screenshots.py \
-  --output-dir robotics_maze/testing/screenshots \
-  --require-mujoco
+python3 robotics_maze/scripts/capture_regression_screenshots.py --require-mujoco
 ```
-If `M=0`:
-```bash
-python3 robotics_maze/scripts/capture_regression_screenshots.py \
-  --output-dir robotics_maze/testing/screenshots
-```
-Then:
-```bash
-find robotics_maze/testing/screenshots -maxdepth 1 -type f -name '*.png' | sort
-```
+
+Otherwise omit `--require-mujoco` to check the fallback captures. Inspect only the files from that invocation.
+
 Pass criteria:
 - `M=1`: exactly 6 PNGs exist, with exact names:
   - `mujoco_sim_mujoco_1_astar.png`
@@ -69,7 +62,7 @@ python3 robotics_maze/src/main.py \
 ```
 Pass criteria:
 - `P=1`: PyBullet window opens, robot/path remain visible, process exits `0`.
-- `P=0, M=1`: warning includes `Requested physics_backend='pybullet'` and GUI warning includes `running MuJoCo headless fallback`, process exits `0`.
+- `P=0, M=1`: warning includes `pybullet is unavailable` and GUI warning includes `running MuJoCo headless fallback`, process exits `0`.
 - `P=0, M=0`: warning includes `Neither PyBullet nor MuJoCo is available`, process exits `0`.
 
 ## Case 03: URDF Validation - Invalid Extension (Required)
@@ -117,7 +110,7 @@ URDF
 python3 robotics_maze/src/main.py \
   --planner astar --episodes 1 --maze-size 11 --seed 42 \
   --robot-urdf "$TMP_URDF" --physics-backend auto --no-gui-setup
-rm -f "$TMP_URDF"
+printf 'QA fixture saved at %s\n' "$TMP_URDF"
 ```
 Pass criteria:
 - No warning starts with `Ignoring robot URDF`.
@@ -133,7 +126,7 @@ printf '%s\n' '<robot name="broken">' > "$BAD_URDF"
 python3 robotics_maze/src/main.py \
   --planner astar --episodes 1 --maze-size 11 --seed 42 \
   --robot-urdf "$BAD_URDF" --physics-backend pybullet --no-gui-setup
-rm -f "$BAD_URDF"
+printf 'QA fixture saved at %s\n' "$BAD_URDF"
 ```
 Pass criteria:
 - Warning contains `Unable to load custom robot URDF`.
@@ -151,7 +144,7 @@ python3 robotics_maze/src/main.py \
 ```
 Pass criteria:
 - `M=1`: deterministic episode steps are exactly `89`, `93`, `137` and `[DONE] success=3/3`.
-- `M=0, P=1`: warning contains `Requested physics_backend='mujoco'` and all episode steps satisfy `1 <= steps <= 5000` with `[DONE] success=3/3`.
+- `M=0, P=1`: warning contains `mujoco is unavailable` and all episode steps satisfy `1 <= steps <= 5000` with `[DONE] success=3/3`.
 - `M=0, P=0`: warning contains `Neither PyBullet nor MuJoCo is available` and deterministic episode steps are exactly `88`, `92`, `136`.
 
 ## Case 08: Forced Final Fallback Path (Required)
@@ -190,8 +183,8 @@ for backend in auto pybullet mujoco; do
 ```
 Pass criteria:
 - `backend=auto`: uses preferred available backend or warns with `falling back` text.
-- `backend=pybullet`: if `P=0, M=1`, warns `Requested physics_backend='pybullet'...falling back to MuJoCo.`
-- `backend=mujoco`: if `M=0, P=1`, warns `Requested physics_backend='mujoco'...falling back to PyBullet.`
+- `backend=pybullet`: if `P=0, M=1`, warns `pybullet is unavailable; falling back to mujoco.`
+- `backend=mujoco`: if `M=0, P=1`, warns `mujoco is unavailable; falling back to pybullet.`
 - Every run ends with `[DONE] success=1/1`.
 
 ## Sign-off Rules

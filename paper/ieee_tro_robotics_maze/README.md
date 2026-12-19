@@ -55,21 +55,21 @@ Primary manuscript inputs:
 
 Evidence/provenance inputs referenced by manuscript + coordination files:
 
-- `../../robotics_maze/results/benchmark_results.csv`
-- `../../robotics_maze/results/benchmark_summary.md`
+- `../../robotics_maze/results/paper-20260227/benchmark_results.csv`
+- `../../robotics_maze/results/paper-20260227/benchmark_summary.md`
 - `coordination/inferential_runtime_comparison.csv`
 - `coordination/figure_manifest.csv`
 
-Benchmark regeneration command documented in `robotics_maze/results/README.md` (run from repository root):
+See the [reproduction comparison](../../robotics_maze/results/README.md) for the original data hash and a separate Windows run. To generate new measurements from the repository root, run
 
 ```bash
-python3 robotics_maze/src/benchmark.py --mazes 50 --width 15 --height 15 --algorithm backtracker --seed 7
+python3 robotics_maze/src/benchmark.py --output-dir robotics_maze/results/runs/paper --mazes 50 --width 15 --height 15 --algorithm backtracker --seed 7
 ```
 
 Equivalent command from `paper/ieee_tro_robotics_maze`:
 
 ```bash
-python3 ../../robotics_maze/src/benchmark.py --mazes 50 --width 15 --height 15 --algorithm backtracker --seed 7
+python3 ../../robotics_maze/src/benchmark.py --output-dir ../../robotics_maze/results/runs/paper --mazes 50 --width 15 --height 15 --algorithm backtracker --seed 7
 ```
 
 ## Artifact paths

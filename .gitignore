@@ -1,1 +1,11 @@
 
+/.codex-chats-backup/
+.DS_Store
+__pycache__/
+.pytest_cache/
+.pixi/
+~$*.pptx
+/paper/ieee_tro_robotics_maze/main.pdf
+/robotics_maze/testing/screenshots/mujoco_*.png
+/robotics_maze/testing/runs/
+/robotics_maze/results/runs/

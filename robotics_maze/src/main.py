@@ -36,6 +36,7 @@ class EpisodeResult:
     success: bool
     steps: int
     elapsed_s: float
+    backend: str = "unknown"
 
 
 class MazeGenerator(Protocol):
@@ -113,7 +114,7 @@ class StubSimulator:
         rng = random.Random(seed)
         steps = rng.randint(max(size[0], size[1]), max(size[0] * size[1], 1))
         elapsed_s = round(steps / 1000.0, 4)
-        return EpisodeResult(success=True, steps=steps, elapsed_s=elapsed_s)
+        return EpisodeResult(success=True, steps=steps, elapsed_s=elapsed_s, backend="stub")
 
 
 def positive_int(raw_value: str) -> int:
@@ -400,7 +401,6 @@ def load_maze_generator() -> MazeGenerator:
         if loaded is not None:
             print(f"[INFO] Maze generator loaded from {module_name}.{symbol_name}")
             return loaded
-    print("[INFO] Maze generator not found; using stub implementation.")
     return StubMazeGenerator()
 
 
@@ -415,7 +415,6 @@ def load_simulator() -> Simulator:
         if loaded is not None:
             print(f"[INFO] Simulator loaded from {module_name}.{symbol_name}")
             return loaded
-    print("[INFO] Simulator not found; using stub implementation.")
     return StubSimulator()
 
 
@@ -483,14 +482,19 @@ def load_planner(name: str) -> Planner:
             print(f"[INFO] Planner loaded from alt planner module: {module_name}.{symbol_name}")
             return FunctionPlannerAdapter(name=name, planner_fn=planner_fn)
 
-    print(f"[INFO] Planner '{name}' not found; using stub planner.")
     return StubPlanner(name=name)
 
 
 def run(config: RunConfig) -> int:
     maze_generator = load_maze_generator()
     planner = load_planner(config.planner)
+    if isinstance(planner, StubPlanner) and config.planner not in {"stub", "default"}:
+        print(f"[ERROR] Unknown planner '{config.planner}'.")
+        return 1
     simulator = load_simulator()
+    if isinstance(maze_generator, StubMazeGenerator) or isinstance(simulator, StubSimulator):
+        print("[ERROR] Cannot run a simulation without a maze generator and simulator.")
+        return 1
 
     print(
         (
@@ -536,12 +540,13 @@ def run(config: RunConfig) -> int:
         total_elapsed_s += result.elapsed_s
 
         print(
-            "[EP {ep}/{total}] status={status} steps={steps} elapsed_s={elapsed:.4f}".format(
+            "[EP {ep}/{total}] status={status} steps={steps} elapsed_s={elapsed:.4f} backend={backend}".format(
                 ep=episode,
                 total=config.episodes,
                 status="ok" if result.success else "fail",
                 steps=result.steps,
                 elapsed=result.elapsed_s,
+                backend=getattr(result, "backend", "unknown"),
             )
         )
 

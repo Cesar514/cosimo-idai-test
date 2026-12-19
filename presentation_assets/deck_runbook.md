@@ -3,7 +3,7 @@
 Deck: `agents.pptx`  
 Audience: engineering and technical leadership  
 Target duration: 60 minutes talk + 10-15 minutes Q&A  
-Last updated: 2026-02-26
+Last updated: 2026-12-19
 
 ## 1) Presenter Intent
 
@@ -23,14 +23,14 @@ Last updated: 2026-02-26
 - In repo root, run baseline smoke validation:
   - `bash scripts/run_repo_smoke.sh`
 - Confirm smoke output includes:
-  - `deck_slides=41 mapped_images=41`
+  - `deck_slides=40 mapped_images=40`
   - `robotics_smoke=ok planners_checked=2 mazes_checked=3`
 - Keep these artifacts already open in tabs/windows:
-  - `robotics_maze/results/benchmark_summary.md`
+  - `robotics_maze/results/paper-20260227/benchmark_summary.md`
   - `robotics_maze/testing/TEST_RUN_LOG.md`
   - `robotics_maze/testing/reports/screenshot_analysis.md`
   - `robotics_maze/coordination/session_event_log.csv`
-  - `agents_factual_risk_audit.md`
+  - `presentation_assets/agents_factual_risk_audit.md`
 
 ### T-10 to T-5: Room/Flow
 - Execute the final QA command flow in Section 3 and record pass/fail plus timestamp.
@@ -104,12 +104,13 @@ python3 - <<'PY'
 import json
 from pathlib import Path
 
-hotspots = [4, 7, 10, 12, 13, 15, 33, 34, 39, 40]
+# The archived audit includes an agenda at position 3.
+hotspots = [3, 6, 9, 11, 12, 14, 32, 33, 38, 39]
 refs = json.loads(Path("presentation_assets/slide_references.json").read_text(encoding="utf-8"))
-audit = Path("agents_factual_risk_audit.md").read_text(encoding="utf-8")
+audit = Path("presentation_assets/agents_factual_risk_audit.md").read_text(encoding="utf-8")
 
 ref_issues = [(slide, len(refs.get(str(slide), []))) for slide in hotspots if len(refs.get(str(slide), [])) != 3]
-missing_audit_sections = [slide for slide in hotspots if f"## Slide {slide}:" not in audit]
+missing_audit_sections = [slide for slide in hotspots if f"## Slide {slide + 1}:" not in audit]
 
 print(f"hotspot_ref_rows_not_equal_3={ref_issues}")
 print(f"hotspot_missing_audit_sections={missing_audit_sections}")
@@ -120,7 +121,7 @@ Pass criteria:
 - `hotspot_missing_audit_sections=[]`
 
 ### Gate 5: Manual Factual Spot-check (Required)
-- Re-open slides `4, 7, 10, 12, 13, 15, 33, 34, 39, 40`.
+- Re-open slides `3, 6, 9, 11, 12, 14, 32, 33, 38, 39`.
 - Confirm each date-sensitive claim is explicitly framed as "as of Feb 26, 2026" or intentionally softened in speaker notes.
 - If any claim has drifted from source pages, update references and rerun Gates 1-4.
 
@@ -128,29 +129,29 @@ Pass criteria:
 
 | Time | Slides | Goal | Delivery Notes |
 |---|---:|---|---|
-| 00:00-04:00 | 1-3 | Frame scope and agenda | Set expectations: practical patterns, real constraints, evidence. |
-| 04:00-09:00 | 4-6 | Why now + architecture | Keep architecture narration left-to-right and concise. |
-| 09:00-20:00 | 7-16 | Tool landscape + model routing | Anchor claims as "as of 2026-02-26" for date-sensitive content. |
-| 20:00-28:00 | 17-21 | Role split + orchestration + skills concept | Emphasize contracts, handoffs, and audit artifacts. |
-| 28:00-39:00 | 22-30 | Skill spotlights | Move briskly; pause only on workflows you actually use weekly. |
-| 39:00-45:00 | 31-33 | Governance + MCP trust/safety | Reinforce approval gates and least privilege controls. |
-| 45:00-53:00 | 34 | Live walkthrough | Timebox to 8 minutes max; do not debug deeply on stage. |
-| 53:00-59:00 | 35-40 | Real workflow + robotics risk/reward | Keep this grounded with concrete constraints and failure modes. |
-| 59:00-60:00 | 41 | Close | End on deterministic loop principle and transition to Q&A. |
+| 00:00-04:00 | 1-2 | Frame scope and agenda | Set expectations: practical patterns, real constraints, evidence. |
+| 04:00-09:00 | 3-5 | Why now + architecture | Keep architecture narration left-to-right and concise. |
+| 09:00-20:00 | 6-15 | Tool landscape + model routing | Anchor claims as "as of 2026-02-26" for date-sensitive content. |
+| 20:00-28:00 | 16-20 | Role split + orchestration + skills concept | Emphasize contracts, handoffs, and audit artifacts. |
+| 28:00-39:00 | 21-29 | Skill spotlights | Move briskly; pause only on workflows you actually use weekly. |
+| 39:00-45:00 | 30-32 | Governance + MCP trust/safety | Reinforce approval gates and least privilege controls. |
+| 45:00-53:00 | 33 | Live walkthrough | Timebox to 8 minutes max; do not debug deeply on stage. |
+| 53:00-59:00 | 34-39 | Real workflow + robotics risk/reward | Keep this grounded with concrete constraints and failure modes. |
+| 59:00-60:00 | 40 | Close | End on deterministic loop principle and transition to Q&A. |
 
 ### Compression Rules if Behind Time
-- If >5 minutes behind by slide 22, skip detailed narration on slides 28-30.
-- If >8 minutes behind by slide 31, run slide 34 in fallback mode (artifact walkthrough only).
-- If >10 minutes behind by slide 35, summarize slides 39-40 in one minute and move to Q&A.
+- If >5 minutes behind by slide 21, skip detailed narration on slides 27-29.
+- If >8 minutes behind by slide 30, run slide 33 in fallback mode (artifact walkthrough only).
+- If >10 minutes behind by slide 34, summarize slides 38-39 in one minute and move to Q&A.
 
 ## 5) Demo Checkpoints
 
 | Checkpoint | When | Pass Criteria | If Failed |
 |---|---|---|---|
 | CP1: Deck Integrity | Before slide 1 | Deck renders correctly, fonts/images stable | Switch to PDF export immediately. |
-| CP2: Tooling Credibility | End slide 16 | You have terminal session + artifacts pre-opened | Commit to artifact-backed demo path before slide 34. |
-| CP3: Live Demo Gate | Start slide 34 | Commands run within expected latency and outputs are readable | Abort live typing after one failed attempt; switch to prepared outputs. |
-| CP4: Robotics Evidence | Slides 39-40 | You can show benchmark/test evidence in <30 seconds | Use pre-opened `benchmark_summary.md` and screenshot QA report. |
+| CP2: Tooling Credibility | End slide 15 | You have terminal session + artifacts pre-opened | Commit to artifact-backed demo path before slide 33. |
+| CP3: Live Demo Gate | Start slide 33 | Commands run within expected latency and outputs are readable | Abort live typing after one failed attempt; switch to prepared outputs. |
+| CP4: Robotics Evidence | Slides 38-39 | You can show benchmark/test evidence in <30 seconds | Use pre-opened `benchmark_summary.md` and screenshot QA report. |
 
 ## 6) Failure Fallback Matrix
 
@@ -169,34 +170,34 @@ Use this pattern: direct answer (20-30s), then pivot to evidence (slide/file), t
 
 - "Which agent is best overall?"
   - Pivot: There is no universal best; choose by governance needs, autonomy level, and edit style.
-  - Evidence: slides 12, 17, 31-33.
+  - Evidence: slides 11, 16, 30-32.
 
 - "How do you control hallucination risk?"
   - Pivot: Use role contracts, independent review, and artifact-based verification before merge/release.
-  - Evidence: slides 17, 20, 31, 36-37.
+  - Evidence: slides 16, 19, 30, 35-36.
 
 - "Is this too expensive at scale?"
   - Pivot: Cost is controlled via model routing and role-based tiering.
-  - Evidence: slides 13, 15.
+  - Evidence: slides 12, 14.
 
 - "What if tools/APIs change quickly?"
   - Pivot: Timestamp claims, keep a factual risk audit, and revalidate date-sensitive slides before each delivery.
-  - Evidence: slide 7, slide 15, `agents_factual_risk_audit.md`.
+  - Evidence: slide 6, slide 14, `presentation_assets/agents_factual_risk_audit.md`.
 
 - "How do we adopt this next week with a small team?"
   - Pivot: Start with planner/implementer/reviewer split and one enforced checkpoint per PR.
-  - Evidence: slides 17, 20, 30.
+  - Evidence: slides 16, 19, 29.
 
 - "Can this work in safety-critical robotics?"
   - Pivot: Only with staged autonomy, strict approval gates, and conservative rollout from sim to real.
-  - Evidence: slides 39-40, 33.
+  - Evidence: slides 38-39, 32.
 
 ## 8) Presenter Command Card (Optional Live Use)
 
 ```bash
 # Repo root
 python3 scripts/sim_runner.py --planner astar --episodes 1 --maze-size 9 --seed 7
-pixi run benchmark
+pixi run --manifest-path config/pixi.toml benchmark
 ```
 
 If either command fails once on stage, switch to artifacts and continue. Do not debug live beyond 60-90 seconds.

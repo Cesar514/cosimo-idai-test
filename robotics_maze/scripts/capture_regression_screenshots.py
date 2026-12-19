@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Capture deterministic simulation screenshots for regression checks.
 
-This script writes all generated PNGs into robotics_maze/testing/screenshots
-by default and is intended for CI/local regression automation.
+Each default run gets its own directory under robotics_maze/testing/runs.
 """
 
 from __future__ import annotations
@@ -10,12 +9,13 @@ from __future__ import annotations
 import argparse
 import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Sequence
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_OUTPUT_DIR = ROOT / "testing" / "screenshots"
+RUNS_DIR = ROOT / "testing" / "runs"
 
 
 @dataclass(frozen=True)
@@ -32,18 +32,17 @@ class CaptureStep:
 
 def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Generate regression screenshot artifacts into testing/screenshots."
+        description="Generate regression screenshot artifacts without overwriting existing images."
     )
     parser.add_argument(
         "--output-dir",
         type=Path,
-        default=DEFAULT_OUTPUT_DIR,
         help="Directory where regression screenshots will be stored.",
     )
     parser.add_argument(
         "--no-clean",
         action="store_true",
-        help="Do not remove existing PNG files from the output directory first.",
+        help="Allow extra PNGs with the same prefix. Existing captures are always protected.",
     )
     parser.add_argument(
         "--require-mujoco",
@@ -112,6 +111,18 @@ def _run_step(
         print(f"[ERROR] {message}")
         return False, []
 
+    from PIL import Image
+
+    for path in expected_paths:
+        try:
+            with Image.open(path, formats=["PNG"]) as image:
+                image.load()
+        except (OSError, ValueError) as exc:
+            optional = step.optional and not require_mujoco
+            level = "WARN" if optional else "ERROR"
+            print(f"[{level}] invalid screenshot {path}: {exc}")
+            return optional, []
+
     if strict_expected_only:
         actual = sorted(path.name for path in output_dir.glob(f"{step.filename_prefix}*.png"))
         expected = sorted(expected_names)
@@ -132,8 +143,13 @@ def _run_step(
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = _parse_args(argv)
-    output_dir: Path = args.output_dir
-    output_dir.mkdir(parents=True, exist_ok=True)
+    output_dir = args.output_dir
+    if output_dir is None:
+        if args.dry_run:
+            output_dir = RUNS_DIR / "run.example" / "screenshots"
+        else:
+            RUNS_DIR.mkdir(parents=True, exist_ok=True)
+            output_dir = Path(tempfile.mkdtemp(prefix="run.", dir=RUNS_DIR)) / "screenshots"
 
     steps = [
         CaptureStep(
@@ -178,9 +194,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print(f"[DRY-RUN] output: {output_dir / name}")
         return 0
 
-    if not args.no_clean:
-        for png in output_dir.glob("*.png"):
-            png.unlink()
+    output_dir.mkdir(parents=True, exist_ok=True)
+    for step in steps:
+        for name in step.expected_filenames():
+            path = output_dir / name
+            if path.exists() or path.is_symlink():
+                print(f"[ERROR] refusing to overwrite {path}. Choose a fresh output directory.")
+                return 1
 
     all_generated: list[Path] = []
     for step in steps:

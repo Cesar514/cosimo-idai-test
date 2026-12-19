@@ -149,7 +149,7 @@ Primary outputs:
 
 Simulation screenshot evidence:
 
-![MuJoCo astar](../../robotics_maze/testing/screenshots/mujoco_sim_mujoco_1_astar.png)
+![MuJoCo astar](../../robotics_maze/results/screenshots_mujoco/sim_mujoco_1_astar.png)
 
 Paper figure evidence:
 
